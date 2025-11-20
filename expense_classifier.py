@@ -24,7 +24,7 @@ def data_cleaning(df, desc_col, amt_col, date_col=None):
     if date_col:
         df[date_col] = pd.to_datetime(df[date_col], errors='coerce')
     df = df.dropna(subset=[amt_col])
-    df = df[df[amt_col] > 0]  # Only expenses
+    df = df[df[amt_col] > 0]  
     df = df.drop_duplicates()
     return df
 
@@ -70,18 +70,15 @@ def monthly_trends(df, date_col, amt_col):
     df['Month'] = df[date_col].dt.to_period('M')
     monthly_summary = df.groupby(['Month', 'Category'])[amt_col].sum().unstack(fill_value=0)
     return monthly_summary
-
-# ---------------- SIDEBAR ----------------
 st.sidebar.title("💰 Options")
 uploaded_file = st.sidebar.file_uploader("Upload your bank statement", type=["csv", "xlsx"])
 skip = st.sidebar.number_input("Skip header rows", min_value=0, max_value=20, value=9)
 show_chart = st.sidebar.multiselect("Charts to display", ['Pie', 'Bar', 'Monthly Trend'], default=['Pie', 'Bar'])
 
-# ---------------- APP TITLE ----------------
 st.title("💰 Smart Expense Classifier")
 st.write("Interactive workflow: **upload → clean → classify → visualize → download**.")
 
-# ---------------- MAIN ----------------
+
 if uploaded_file is not None:
     df_raw = load_file(uploaded_file, skiprows=skip)
     if df_raw is not None:
@@ -89,7 +86,6 @@ if uploaded_file is not None:
         st.header("📄 Raw Bank Statement")
         st.dataframe(df_raw.head(10))
 
-        # Auto-detect key columns
         desc_col = next((c for c in df_raw.columns if any(k in c.lower() for k in ['desc', 'particular', 'narration'])), None)
         amt_col = next((c for c in df_raw.columns if any(k in c.lower() for k in ['amount', 'debit', 'withdraw'])), None)
         date_col = next((c for c in df_raw.columns if 'date' in c.lower()), None)
@@ -98,7 +94,6 @@ if uploaded_file is not None:
             st.warning("⚠️ Could not detect Description or Amount columns. Adjust skip rows or rename columns.")
             st.write("Detected columns:", list(df_raw.columns))
         else:
-            # ---------------- CLEANING ----------------
             st.header("🧹 Data Cleaning")
             df_clean = data_cleaning(df_raw.copy(), desc_col, amt_col, date_col)
 
